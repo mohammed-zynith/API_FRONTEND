@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light Mode (default) */
+  :root {
+    --color-background: #F3F4F6;
+    --color-surface: #FFFFFF;
+    --color-text: #1F2937;
+    --color-text-light: #6B7280;
+    --color-primary: #3DB00F;
+    --color-error: #EF4444;
+    --color-border: #E5E7EB;
+  }
+
+  /* Dark Mode - NativeWind handles this via system preference OR manual override */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background: #0F172A;
+      --color-surface: #1E293B;
+      --color-text: #F1F5F9;
+      --color-text-light: #94A3B8;
+      --color-primary: #4ADE2F;
+      --color-error: #F87171;
+      --color-border: #334155;
+    }
+  }
+}
