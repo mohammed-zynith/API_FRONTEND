@@ -23,6 +23,7 @@ export default function EditProfileScreen() {
     blood_group: "",
     height_cm: "",
     weight_kg: "",
+    distance_unit: "km",
   });
   const [image, setImage] = useState<string | null>(null);
 
@@ -37,6 +38,7 @@ export default function EditProfileScreen() {
         blood_group: user.profile?.blood_group || "",
         height_cm: user.profile?.height_cm ? String(user.profile.height_cm) : "",
         weight_kg: user.profile?.weight_kg ? String(user.profile.weight_kg) : "",
+        distance_unit: user.profile?.distance_unit || "km",
       });
       setImage(user.profile?.profile_picture_url || null);
     }
@@ -55,59 +57,39 @@ export default function EditProfileScreen() {
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      // Build regular JSON payload first (no multipart)
+      // Build payload exactly like your backend expects
       const payload: any = {};
       
-      Object.entries(form).forEach(([key, value]) => {
-        if (value !== null && value !== undefined && value !== "") {
-          payload[key] = value;
-        }
+      // Only send fields that have values
+      if (form.first_name) payload.first_name = form.first_name;
+      if (form.last_name) payload.last_name = form.last_name;
+      if (form.phone_number) payload.phone_number = form.phone_number;
+      if (form.date_of_birth) payload.date_of_birth = form.date_of_birth;
+      if (form.gender) payload.gender = form.gender;
+      if (form.blood_group) payload.blood_group = form.blood_group;
+      if (form.height_cm) payload.height_cm = Number(form.height_cm);
+      if (form.weight_kg) payload.weight_kg = Number(form.weight_kg);
+      if (form.distance_unit) payload.distance_unit = form.distance_unit;
+
+      console.log("📤 Sending payload:", JSON.stringify(payload, null, 2));
+
+      // Send as JSON (not multipart) — your backend accepts JSON
+      const response = await apiClient.patch(API_ENDPOINTS.PROFILE, payload, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        timeout: 15000,
       });
 
-      let response;
-
-      // If image is a local file (new upload), use multipart
-      if (image && !image.startsWith("http")) {
-        const formData = new FormData();
-        
-        // Append all text fields
-        Object.entries(payload).forEach(([key, value]) => {
-          formData.append(key, String(value));
-        });
-
-        // Append image file
-        const filename = image.split("/").pop() || "profile.jpg";
-        const match = /\.([a-zA-Z0-9]+)$/.exec(filename);
-        const type = match ? `image/${match[1]}` : "image/jpeg";
-
-        formData.append("profile_picture", {
-          uri: image,
-          name: filename,
-          type,
-        } as any);
-
-        // IMPORTANT: Let axios set Content-Type automatically with boundary
-        response = await apiClient.patch(API_ENDPOINTS.PROFILE, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-          timeout: 60000, // Longer timeout for image upload
-        });
-      } else {
-        // No new image — send as regular JSON (more reliable)
-        response = await apiClient.patch(API_ENDPOINTS.PROFILE, payload, {
-          timeout: 15000,
-        });
-      }
-
-      updateUser(response.data.data);
+      console.log("✅ Response:", JSON.stringify(response.data, null, 2));
+      updateUser(response.data.data || response.data);
       Alert.alert("Success", "Profile updated successfully!", [
         { text: "OK", onPress: () => router.back() }
       ]);
     } catch (error: any) {
-      console.log("Profile update error:", error.message);
-      console.log("Error response:", error.response?.data);
-      console.log("Error status:", error.response?.status);
+      console.log("❌ Profile update error:", error.message);
+      console.log("❌ Error response:", JSON.stringify(error.response?.data, null, 2));
+      console.log("❌ Error status:", error.response?.status);
       Alert.alert("Error", error.response?.data?.message || error.message || "Failed to update profile.");
     } finally {
       setIsSaving(false);
@@ -128,8 +110,9 @@ export default function EditProfileScreen() {
           <View className="bg-primary p-6 pt-4 flex-row items-center">
             <TouchableOpacity onPress={() => router.back()} className="flex-row items-center">
               <ArrowLeft size={24} color="white" />
-              <Text className="text-white text-xl font-bold ml-4">Edit Profile</Text>
+              <Text className="text-white text-lg ml-2">Back</Text>
             </TouchableOpacity>
+            <Text className="text-white text-xl font-bold ml-4">Edit Profile</Text>
           </View>
 
           <View className="items-center py-6">
@@ -148,8 +131,16 @@ export default function EditProfileScreen() {
             <ProfileInput label="First Name" value={form.first_name} onChangeText={(v: string) => setForm({...form, first_name: v})} />
             <ProfileInput label="Last Name" value={form.last_name} onChangeText={(v: string) => setForm({...form, last_name: v})} />
             <ProfileInput label="Phone" value={form.phone_number} onChangeText={(v: string) => setForm({...form, phone_number: v})} keyboardType="phone-pad" />
-            <ProfileInput label="Date of Birth (DD/MM/YYYY)" value={form.date_of_birth} onChangeText={(v: string) => setForm({...form, date_of_birth: v})} placeholder="DD/MM/YYYY" />
-            <ProfileInput label="Gender" value={form.gender} onChangeText={(v: string) => setForm({...form, gender: v})} placeholder="male, female, or other" />
+            
+            {/* Date format: YYYY-MM-DD to match your backend */}
+            <ProfileInput 
+              label="Date of Birth (YYYY-MM-DD)" 
+              value={form.date_of_birth} 
+              onChangeText={(v: string) => setForm({...form, date_of_birth: v})} 
+              placeholder="2004-02-25"
+            />
+            
+            <ProfileInput label="Gender" value={form.gender} onChangeText={(v: string) => setForm({...form, gender: v})} placeholder="Male, Female, Other" />
             <ProfileInput label="Blood Group" value={form.blood_group} onChangeText={(v: string) => setForm({...form, blood_group: v})} placeholder="A+, A-, B+, B-, etc." />
             <ProfileInput label="Height (cm)" value={form.height_cm} onChangeText={(v: string) => setForm({...form, height_cm: v})} keyboardType="numeric" />
             <ProfileInput label="Weight (kg)" value={form.weight_kg} onChangeText={(v: string) => setForm({...form, weight_kg: v})} keyboardType="numeric" />
