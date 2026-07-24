@@ -1,45 +1,37 @@
-import { useState, useEffect, useCallback } from "react";
-import { colorScheme as nativewindColorScheme } from "nativewind";
+import { useEffect } from "react";
 import { useColorScheme as useRNColorScheme } from "react-native";
-
-// In-memory theme state (no AsyncStorage needed for now)
-let currentTheme: "light" | "dark" | "system" = "system";
+import { colorScheme as nativewindColorScheme } from "nativewind";
+import { useThemeStore } from "@/store/themeStore";
 
 export function useAppColorScheme() {
-  const systemColorScheme = useRNColorScheme(); // "light" | "dark" | null
-  const [theme, setTheme] = useState<"light" | "dark" | "system">(currentTheme);
+  const system = useRNColorScheme();
 
-  // Compute effective color scheme
-  const effectiveColorScheme =
-    theme === "system" ? (systemColorScheme ?? "light") : theme;
+  const theme = useThemeStore((state) => state.theme);
+  const setTheme = useThemeStore((state) => state.setTheme);
 
-  const isDark = effectiveColorScheme === "dark";
+  const systemTheme =
+  system === "dark" ? "dark" : "light";
 
-  // Apply theme to NativeWind
+    const effective =
+      theme === "system"
+        ? systemTheme
+        : theme;
+
+  const isDark = effective === "dark";
+
   useEffect(() => {
-    nativewindColorScheme.set(effectiveColorScheme as "light" | "dark");
-  }, [effectiveColorScheme]);
-
-  const toggleColorScheme = useCallback(() => {
-    const newTheme = isDark ? "light" : "dark";
-    currentTheme = newTheme;
-    setTheme(newTheme);
-    nativewindColorScheme.set(newTheme);
-  }, [isDark]);
-
-  const setThemeMode = useCallback((mode: "light" | "dark" | "system") => {
-    currentTheme = mode;
-    setTheme(mode);
-    const effective = mode === "system" ? (systemColorScheme ?? "light") : mode;
-    nativewindColorScheme.set(effective as "light" | "dark");
-  }, [systemColorScheme]);
+    nativewindColorScheme.set(effective);
+  }, [effective]);
 
   return {
-    colorScheme: effectiveColorScheme,
-    theme, // "light" | "dark" | "system"
+    theme,
+    colorScheme: effective,
     isDark,
     isSystem: theme === "system",
-    toggleColorScheme,
-    setThemeMode,
+
+    toggleColorScheme: () =>
+      setTheme(isDark ? "light" : "dark"),
+
+    setThemeMode: setTheme,
   };
 }

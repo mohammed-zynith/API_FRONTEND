@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/authStore";
 import { Link, router } from "expo-router";
-import { Mail, Lock, User, Phone, Eye, EyeOff } from "lucide-react-native";
+import { Mail, Lock, User, Phone, Eye, EyeOff, ArrowLeft } from "lucide-react-native";
+import { useAppColorScheme } from "@/hooks/useColorScheme";
 
 export default function SignupScreen() {
   const [form, setForm] = useState({
@@ -18,6 +19,8 @@ export default function SignupScreen() {
   const [showPassword2, setShowPassword2] = useState(false);
   const { signup } = useAuth();
   const isLoading = useAuthStore((state) => state.isLoading);
+
+    const { isDark } = useAppColorScheme();
 
   const validateField = (field: string, value: string) => {
     let error = "";
@@ -64,7 +67,19 @@ export default function SignupScreen() {
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 bg-background">
       <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingVertical: 40 }}>
         <View className="mb-8">
-          <Text className="text-3xl font-bold text-text mb-2">Create Account</Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="flex-row items-center mb-6"
+        >
+          <ArrowLeft
+            size={24}
+            color={isDark ? "#F1F5F9" : "#1F2937"}
+          />
+
+          <Text className="text-3xl font-bold text-text ml-3">
+            Create Account
+          </Text>
+        </TouchableOpacity>
           <Text className="text-textLight">Start your journey today.</Text>
         </View>
 

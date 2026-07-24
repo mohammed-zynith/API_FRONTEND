@@ -72,40 +72,6 @@ export default function ProfileScreen() {
           <InfoRow label="Blood Group" value={user?.profile?.blood_group || "--"} />
           <InfoRow label="Distance Unit" value={user?.profile?.distance_unit || "km"} isLast />
         </View>
-
-        {/* Dark Mode Toggle (Quick Access) */}
-        <View className="bg-surface rounded-3xl shadow-sm mx-6 mb-6 overflow-hidden">
-          <View className="flex-row items-center p-4">
-            <View className={`p-2 rounded-full ${isDark ? "bg-indigo-900" : "bg-yellow-100"}`}>
-              {isDark ? <Moon size={22} color="#818CF8" /> : <Sun size={22} color="#F59E0B" />}
-            </View>
-            <View className="flex-1 ml-4">
-              <Text className="text-text font-semibold text-lg">Dark Mode</Text>
-              <Text className="text-textLight text-sm">{isDark ? "Enabled" : "Disabled"}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={toggleColorScheme}
-              className={`w-12 h-7 rounded-full justify-center px-1 ${isDark ? "bg-primary" : "bg-gray-300"}`}
-            >
-              <View className={`w-5 h-5 rounded-full bg-white shadow-sm ${isDark ? "self-end" : "self-start"}`} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Danger Zone */}
-        <View className="bg-surface rounded-3xl shadow-sm mx-6 mb-6 overflow-hidden">
-          <Text className="text-textLight text-sm px-4 pt-4 pb-2 uppercase tracking-wider">Danger Zone</Text>
-          <TouchableOpacity className="flex-row items-center p-4" onPress={handleLogout}>
-            <View className={`p-2 rounded-full ${isDark ? "bg-red-900/20" : "bg-red-50"}`}>
-              <LogOut size={22} color="#EF4444" />
-            </View>
-            <View className="flex-1 ml-4">
-              <Text className="text-error font-semibold text-lg">Logout</Text>
-              <Text className="text-textLight text-sm">Sign out of your account</Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
         <Text className="text-center text-textLight mt-4 mb-8 text-sm">
           App Version 1.0.0
         </Text>

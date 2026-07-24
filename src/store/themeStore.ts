@@ -1,39 +1,13 @@
-// import { create } from "zustand";
-// import { persist, createJSONStorage } from "zustand/middleware";
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-// import { lightTheme, darkTheme, Theme } from "@/constants/theme";
+import { create } from "zustand";
 
-// interface ThemeState {
-//   isDarkMode: boolean;
-//   theme: Theme;
-//   toggleTheme: () => void;
-//   setDarkMode: (value: boolean) => void;
-// }
+type ThemeMode = "light" | "dark" | "system";
 
-// export const useThemeStore = create<ThemeState>()(
-//   persist(
-//     (set, get) => ({
-//       isDarkMode: false,
-//       theme: lightTheme,
+interface ThemeStore {
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+}
 
-//       toggleTheme: () => {
-//         const newMode = !get().isDarkMode;
-//         set({
-//           isDarkMode: newMode,
-//           theme: (newMode ? darkTheme : lightTheme) as Theme,
-//         });
-//       },
-
-//       setDarkMode: (value: boolean) => {
-//         set({
-//           isDarkMode: value,
-//           theme: (value ? darkTheme : lightTheme) as Theme,
-//         });
-//       },
-//     }),
-//     {
-//       name: "theme-storage",
-//       storage: createJSONStorage(() => AsyncStorage),
-//     }
-//   )
-// );
+export const useThemeStore = create<ThemeStore>((set) => ({
+  theme: "system",
+  setTheme: (theme) => set({ theme }),
+}));
